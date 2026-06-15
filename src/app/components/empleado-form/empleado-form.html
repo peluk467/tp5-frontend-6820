@@ -1,0 +1,29 @@
+<div class="card shadow-sm mx-auto mt-4" style="max-width: 500px;">
+  <div class="card-header bg-dark text-white">
+    <h4 class="mb-0">Nuevo Empleado</h4>
+  </div>
+  <div class="card-body">
+    <form (ngSubmit)="guardar()" #empForm="ngForm">
+      <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <input type="text" class="form-control" name="nombre" [(ngModel)]="empleado.nombre" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Apellido</label>
+        <input type="text" class="form-control" name="apellido" [(ngModel)]="empleado.apellido" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">DNI</label>
+        <input type="text" class="form-control" name="dni" [(ngModel)]="empleado.dni" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" name="email" [(ngModel)]="empleado.email" required>
+      </div>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" routerLink="/publicaciones">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="empForm.invalid">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

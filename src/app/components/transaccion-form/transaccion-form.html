@@ -1,0 +1,46 @@
+<div class="card shadow-sm mx-auto mt-4" style="max-width: 650px;">
+  <div class="card-header bg-dark text-white">
+    <h4 class="mb-0">Registrar Nueva Transacción (LOG)</h4>
+  </div>
+  <div class="card-body">
+    <form (ngSubmit)="guardarTransaccion()" #transaccionForm="ngForm">
+      
+      <div class="mb-3">
+        <label class="form-label">Email del Cliente</label>
+        <input type="email" class="form-control" name="emailCliente" [(ngModel)]="transaccion.emailCliente" required placeholder="ejemplo@cliente.com">
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-6">
+          <label class="form-label">Idioma Origen</label>
+          <input type="text" class="form-control" name="idiomaOrigen" [(ngModel)]="transaccion.idiomaOrigen" required placeholder="Ej: es-español">
+        </div>
+        <div class="col-6">
+          <label class="form-label">Idioma Destino</label>
+          <input type="text" class="form-control" name="idiomaDestino" [(ngModel)]="transaccion.idiomaDestino" required placeholder="Ej: en-ingles">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Texto Origen</label>
+        <textarea class="form-control" rows="3" name="textoOrigen" [(ngModel)]="transaccion.textoOrigen" required placeholder="Escriba el texto original..."></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Texto Destino</label>
+        <textarea class="form-control" rows="3" name="textoDestino" [(ngModel)]="transaccion.textoDestino" required placeholder="Escriba el texto traducido/resultado..."></textarea>
+      </div>
+
+      <hr>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" routerLink="/transacciones">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-success" [disabled]="transaccionForm.invalid">
+          Guardar Log
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

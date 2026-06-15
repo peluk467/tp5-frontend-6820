@@ -1,0 +1,134 @@
+DOCU-EXPLICACIÓN COMPLETA DEL TRABAJO PRÁCTICO (BACKEND & FRONTEND)
+
+Este documento contiene la explicación detallada, técnica y funcional de todo el 
+desarrollo del tp. 
+-------------------------------------------------------------------------------
+1. ARQUITECTURA GENERAL DEL SISTEMA
+El sistema funciona bajo el modelo Cliente-Servidor mediante una API RESTful:
+- BASE DE DATOS: Relacional (Postgres o MySQL gestionada vía Sequelize). Las tablas
+  se sincronizan automáticamente según las definiciones de los modelos JavaScript.
+- BACKEND (Node.js + Express): Expone endpoints que reciben y devuelven datos en 
+  formato JSON. Se encarga de las reglas de negocio, validaciones y de la persistencia.
+- FRONTEND (Angular): Interfaz rica e interactiva con diseño Bootstrap. Utiliza 
+  DataTables para búsquedas rápidas, ordenación y paginación del lado del cliente, 
+  previniendo problemas de des-sincronización visual mediante triggers asincrónicos.
+
+===============================================================================
+2. ANÁLISIS MÓDULO POR MÓDULO
+
+-------------------------------------------------------------------------------
+PTO1 MÓDULO DE GESTIÓN DE SOCIOS
+
+* BACKEND:
+  - Modelo (socio.model.js): Define campos como 'nombre', 'apellido', 'dni', 
+    'foto' (URL de la imagen) y 'activo' (booleano).
+  - Controlador (socio.controller.js): Implementa el CRUD básico junto con un 
+    método específico para filtrar únicamente aquellos registros donde 'activo: true'.
+  - Rutas:
+    - POST /api/socio -> Registra un nuevo socio.
+    - GET /api/socio -> Devuelve el listado completo de socios.
+    - GET /api/socio/activos -> Devuelve solo los socios con la cuota al día.
+    - PUT /api/socio/:id -> Actualiza los datos de un socio existente.
+    - DELETE /api/socio/:id -> Elimina de forma física un registro.
+
+* FRONTEND:
+  - Componente de Listado (SocioList): Muestra los socios en una grilla con su 
+    respectiva foto de perfil. Cuenta con un botón de filtro en la cabecera que 
+    permite alternar en tiempo real entre "Ver todos" y "Ver solo Activos".
+  - Componente de Formulario: Captura y valida los campos requeridos antes de 
+    despachar la petición HTTP hacia el backend.
+
+-------------------------------------------------------------------------------
+PTO2 MÓDULO LOG DE TRANSACCIONES
+* PROPÓSITO: Registrar un historial o auditoría de operaciones realizadas, simulando 
+  un log de traducciones de idiomas.
+
+* BACKEND:
+  - Modelo (transaccion.model.js): Contiene 'idiomaOrigen', 'textoOrigen', 
+    'idiomaDestino', 'textoDestino' y 'emailCliente' (validación nativa de formato email).
+  - Controlador (transaccion.controller.js): Además del alta y consulta general, 
+    resuelve búsquedas especializadas usando operadores de Sequelize.
+  - Rutas y tipos de parámetros:
+    - POST /api/transaccion -> Registra la operación.
+    - GET /api/transaccion -> Listado histórico de auditoría.
+    - GET /api/transaccion/cliente/:email -> Recupera el histórico de un cliente 
+      específico utilizando el email como parámetro de ruta (:email).
+    - GET /api/transaccion/origen-destino/:origen/:destino -> Recupera las 
+      transacciones que coincidan exactamente con la combinación de idiomas recibida. 
+      Utiliza estrictamente PARAMS de ruta en vez de Query Strings.
+
+* FRONTEND:
+  - Componente de Listado (TransaccionList): Incorpora una sección superior con dos
+    paneles independientes de filtrado: uno para buscar un cliente por su correo 
+    y otro para consultar combinaciones de traducción (ej: origen 'es', destino 'en').
+  - Componente de Formulario: Permite la carga estructurada del log simulado.
+
+-------------------------------------------------------------------------------
+PTO3 MÓDULO RELACIONAL: EMPLEADOS Y PUBLICACIONES
+
+* PROPÓSITO: Gestionar avisos o publicaciones institucionales creadas por empleados, 
+  manejando relaciones entre tablas de 1 a N (Un Empleado tiene muchas Publicaciones)
+  y almacenamiento de archivos adjuntos en formato binario-texto.
+
+* BACKEND:
+  - Modelos (empleado.model.js y publicacion.model.js): Vinculados explícitamente 
+    mediante las asociaciones 'Publicacion.belongsTo(Empleado)' y 'Empleado.hasMany(Publicacion)', 
+    lo que genera de forma automática la clave foránea 'empleadoId' en la tabla de publicaciones.
+  - Columna de Imagen (imagenAsociada): Configurada como tipo de dato 'TEXT', ya que 
+    no almacena una URL ordinaria, sino la representación completa de la imagen codificada
+    en Base64 (ideal para guardar archivos pequeños y medianos directamente en la BD).
+  - Controlador de Búsqueda Combinada: El método 'search' extrae parámetros opcionales
+    desde 'req.query' (Query Params). Si se envía un 'titulo', aplica un filtro parcial 
+    con comodines (Op.like / Op.iLike). Si se envía 'vigente', filtra por el estado booleano.
+  - Rutas:
+    - POST /api/empleado y GET /api/empleado -> Registro y consulta de autores.
+    - GET /api/publicacion -> Devuelve los posts incluyendo ('include') los datos del Empleado.
+    - GET /api/publicacion/search -> Endpoint estratégico para búsquedas combinadas.
+    - PUT y DELETE /api/publicacion/:id -> Modificación y eliminación del post.
+
+* FRONTEND:
+  - Formulario de Publicación: Utiliza la API nativa de JavaScript 'FileReader' 
+    dentro del evento de selección de archivos. Cuando el usuario escoge una imagen,
+    se procesa de manera asíncrona mediante 'readAsDataURL', transformando el archivo
+    en una cadena Base64 que se asigna directamente al modelo antes de enviarse en el JSON.
+  - Panel de Búsqueda Combinada: Expone inputs de texto y selectores de estado. Al hacer
+    clic en "Buscar", mapea dichos campos a variables 'HttpParams' de Angular para consultar
+    correctamente el endpoint '/search'.
+
+===============================================================================
+3. CONSIDERACIONES CRÍTICAS DE DESARROLLO Y LOGÍSTICA (SOLUCIÓN DE PROBLEMAS)
+
+1. AJUSTE DE LÍMITE DE PAYLOAD EN EXPRESS (ERROR 413)
+   Al enviar imágenes en Base64, el tamaño del cuerpo del archivo HTTP JSON crece 
+   exponencialmente superando el límite por defecto de Express (100 KB). Esto causa 
+   que la petición falle de forma silenciosa o devuelva '413 Payload Too Large'.
+   * SOLUCIÓN APLICADA: Se modificó la inicialización del servidor backend aumentando
+     el umbral a 50 Megabytes mediante:
+     'app.use(express.json({ limit: "50mb" }));'
+     'app.use(express.urlencoded({ limit: "50mb", extended: true }));'
+
+2. SINCRONIZACIÓN DE DATATABLES EN ANGULAR
+   DataTables de jQuery requiere que los datos estén cargados en el DOM antes de inicializar 
+   las directivas de control, de lo contrario la tabla muestra la leyenda "No data available" 
+   o congela la paginación.
+   * SOLUCIÓN APLICADA: Se implementó una lógica de destrucción previa de instancias utilizando 
+     ViewChild junto con un Subject de RxJS ('dtTrigger'). Cada vez que el backend responde, se 
+     fuerza la detección de cambios mediante 'ChangeDetectorRef' y se retrasa la emisión del 
+     trigger por 50ms mediante un 'setTimeout' para garantizar que el bucle '*ngFor' ya haya 
+     renderizado las filas en el navegador de manera segura.
+
+===============================================================================
+4. CÓMO EJECUTAR EL PROYECTO DESDE CERO
+
+1. INICIAR EL REPOSITORIO DE BASE DE DATOS: Asegurar que el servicio de Postgres/MySQL
+   esté corriendo y que las credenciales del archivo 'config/database.js' coincidan.
+2. LEVANTAR EL BACKEND:
+   - Navegar a la carpeta del backend en la terminal.
+   - Ejecutar 'npm install' para descargar las dependencias (express, sequelize, pg, etc).
+   - Iniciar el servidor con 'npm start' o 'nodemon index.js'.
+3. LEVANTAR EL FRONTEND:
+   - Navegar a la carpeta del frontend en otra terminal.
+   - Ejecutar 'npm install' (para instalar Angular, bootstrap y angular-datatables).
+   - Iniciar el entorno de pruebas local con 'ng serve'.
+   - Abrir el navegador web en 'http://localhost:4200'.
+

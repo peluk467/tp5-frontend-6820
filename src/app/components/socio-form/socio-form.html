@@ -1,0 +1,51 @@
+<div class="card shadow-sm mx-auto" style="max-width: 600px;">
+  <div class="card-header bg-dark text-white">
+    <h4 class="mb-0">{{ accion === 'agregar' ? 'Nuevo Socio' : 'Modificar Socio' }}</h4>
+  </div>
+  <div class="card-body">
+    <form (ngSubmit)="guardarSocio()" #socioForm="ngForm">
+      
+      <div class="mb-3">
+        <label class="form-label">Número de Socio</label>
+        <input type="number" class="form-control" name="numeroSocio" [(ngModel)]="socio.numeroSocio" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">DNI</label>
+        <input type="text" class="form-control" name="dni" [(ngModel)]="socio.dni" required>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col">
+          <label class="form-label">Nombre</label>
+          <input type="text" class="form-control" name="nombre" [(ngModel)]="socio.nombre" required>
+        </div>
+        <div class="col">
+          <label class="form-label">Apellido</label>
+          <input type="text" class="form-control" name="apellido" [(ngModel)]="socio.apellido" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">URL de la Foto (Opcional)</label>
+        <input type="text" class="form-control" name="foto" [(ngModel)]="socio.foto">
+      </div>
+
+      <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" name="activo" [(ngModel)]="socio.activo" id="activoCheck">
+        <label class="form-check-label" for="activoCheck">Socio Activo</label>
+      </div>
+
+      <hr>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" routerLink="/socios">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-success" [disabled]="socioForm.invalid">
+          {{ accion === 'agregar' ? 'Guardar' : 'Actualizar' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
